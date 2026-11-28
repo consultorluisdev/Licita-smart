@@ -92,11 +92,12 @@ app.MapGet("/health", (AgentService agent) => Results.Ok(new
 
 app.MapControllers();
 
+// TODO: Remover ou comentar este bloco quando tiver o banco de dados configurado
 // aplica as migrations no startup (necessario em ambientes como Render)
-using(var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
-}
+// using(var scope = app.Services.CreateScope())
+// {
+//     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+//     db.Database.Migrate();
+// }
 
 app.Run();
