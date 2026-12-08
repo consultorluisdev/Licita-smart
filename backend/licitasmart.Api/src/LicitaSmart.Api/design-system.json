@@ -1,0 +1,258 @@
+{
+  "$schema": "https://design-system.schema.org",
+  "name": "LicitaSmart Design System",
+  "version": "1.0.0",
+  "description": "Design System unificado para backend .NET e frontend React Native",
+  "category": "application",
+  "primaryColor": "#1A73E8",
+  "secondaryColor": "#34A853",
+  "darkColor": "#0D1B2A",
+  "lightColor": "#F8F9FA",
+  "accentColor": "#FF5722",
+  "successColor": "#34A853",
+  "errorColor": "#FF1744",
+  "warningColor": "#FF8F00",
+  "infoColor": "#1E88E5",
+
+  "typography": {
+    "fontFamily": {
+      "regular": "System",
+      "medium": "System",
+      "bold": "System"
+    },
+    "fontSize": {
+      "xs": 12,
+      "sm": 14,
+      "md": 16,
+      "lg": 18,
+      "xl": 24,
+      "2xl": 32,
+      "3xl": 40
+    },
+    "fontWeight": {
+      "regular": 400,
+      "medium": 500,
+      "bold": 700
+    },
+    "lineHeight": {
+      "tight": 1.25,
+      "normal": 1.5,
+      "relaxed": 1.75
+    }
+  },
+
+  "spacing": {
+    "0": 0,
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20,
+    "6": 24,
+    "8": 32,
+    "10": 40,
+    "12": 48,
+    "16": 64,
+    "20": 80,
+    "24": 96
+  },
+
+  "borderRadius": {
+    "sm": 4,
+    "md": 8,
+    "lg": 12,
+    "xl": 16,
+    "full": 9999
+  },
+
+  "shadows": {
+    "sm": {
+      "shadowColor": "#000",
+      "shadowOffset": { "width": 0, "height": 1 },
+      "shadowOpacity": 0.18,
+      "shadowRadius": 1.0,
+      "elevation": 1
+    },
+    "md": {
+      "shadowColor": "#000",
+      "shadowOffset": { "width": 0, "height": 2 },
+      "shadowOpacity": 0.23,
+      "shadowRadius": 2.62,
+      "elevation": 4
+    },
+    "lg": {
+      "shadowColor": "#000",
+      "shadowOffset": { "width": 0, "height": 4 },
+      "shadowOpacity": 0.3,
+      "shadowRadius": 4.65,
+      "elevation": 8
+    }
+  },
+
+  "colors": {
+    "white": "#FFFFFF",
+    "black": "#000000",
+    "transparent": "transparent",
+
+    // Core colors do Design System
+    "primary": "#1A73E8",
+    "primaryHover": "#1557B0",
+    "secondary": "#34A853",
+    "secondaryHover": "#2D8A41",
+    "dark": "#0D1B2A",
+    "darkHover": "#0A1520",
+    "light": "#F8F9FA",
+    "lightHover": "#E9EFF5",
+
+    // Status colors
+    "success": "#34A853",
+    "successBackground": "#E8F5E9",
+    "error": "#FF1744",
+    "errorBackground": "#FFE4E6",
+    "warning": "#FF8F00",
+    "warningBackground": "#FFF3E0",
+    "info": "#1E88E5",
+    "infoBackground": "#E3F2FD",
+
+    // Text colors
+    "textPrimary": "#202124",
+    "textSecondary": "#5F6368",
+    "textDisabled": "#B0BEC5",
+    "textInverse": "#FFFFFF",
+
+    // Background colors
+    "background": "#F8F9FA",
+    "backgroundDark": "#0D1B2A",
+    "cardBackground": "#FFFFFF",
+    "cardBackgroundDark": "#1A2B4A",
+
+    // Border colors
+    "border": "#DEE2E6",
+    "borderDark": "#4A5568",
+    "borderFocus": "#1A73E8",
+    "borderError": "#FF1744"
+  },
+
+  "components": {
+    "button": {
+      "default": {
+        "height": 40,
+        "borderRadius": 8,
+        "backgroundColor": "primary",
+        "paddingHorizontal": 16,
+        "paddingVertical": 8,
+        "alignItems": "center",
+        "justifyContent": "center",
+        "minWidth": 120
+      },
+      "text": {
+        "height": 40,
+        "borderRadius": 8,
+        "backgroundColor": "transparent",
+        "paddingHorizontal": 16,
+        "paddingVertical": 8,
+        "alignItems": "center",
+        "justifyContent": "center",
+        "borderWidth": 1,
+        "borderColor": "primary"
+      },
+      "disabled": {
+        "opacity": 0.5,
+        "backgroundColor": "background",
+        "borderColor": "border"
+      },
+      "textColor": "white",
+      "textColorDisabled": "textDisabled"
+    },
+
+    "input": {
+      "default": {
+        "height": 48,
+        "borderRadius": 8,
+        "backgroundColor": "white",
+        "paddingHorizontal": 12,
+        "paddingVertical": 8,
+        "fontSize": "md",
+        "color": "textPrimary",
+        "borderWidth": 1,
+        "borderColor": "border",
+        "shadowColor": "none"
+      },
+      "disabled": {
+        "backgroundColor": "background",
+        "borderColor": "borderDisabled",
+        "opacity": 0.7
+      },
+      "paddingVertical": 12
+    },
+
+    "card": {
+      "default": {
+        "backgroundColor": "cardBackground",
+        "borderRadius": "md",
+        "padding": 16,
+        "shadowColor": "shadowSm",
+        "shadowOffset": { "width": 0, "height": 1 },
+        "shadowOpacity": 0.05,
+        "shadowRadius": 2,
+        "elevation": 1
+      },
+      "elevated": {
+        "shadowColor": "shadowMd",
+        "shadowOffset": { "width": 0, "height": 2 },
+        "shadowOpacity": 0.1,
+        "shadowRadius": 4,
+        "elevation": 2
+      }
+    },
+
+    "section": {
+      "paddingVertical": 16,
+      "paddingHorizontal": 0,
+      "borderBottomWidth": 1,
+      "borderBottomColor": "border"
+    }
+  },
+
+  "navigation": {
+    "headerHeight": 56,
+    "headerBackground": "white",
+    "headerShadow": "none",
+    "tabBarHeight": 52,
+    "tabBarActiveColor": "primary",
+    "tabBarInactiveColor": "textSecondary",
+    "tabBarBackground": "white"
+  },
+
+  "icons": {
+    "add": "add",
+    "menu": "menu",
+    "close": "close",
+    "search": "search",
+    "filter": "filter",
+    "sort": "sort",
+    "refresh": "refresh",
+    "download": "download",
+    "upload": "upload",
+    "error": "error",
+    "success": "success",
+    "warning": "warning",
+    "info": "info"
+  },
+
+  "breakpoints": {
+    "xs": 0,
+    "sm": 640,
+    "md": 768,
+    "lg": 1024,
+    "xl": 1280,
+    "2xl": 1536
+  },
+
+  "zIndex": {
+    "dropdown": 1000,
+    "sticky": 1020,
+    "modal": 1040,
+    "popover": 1060
+  }
+}

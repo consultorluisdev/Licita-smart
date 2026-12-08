@@ -6,50 +6,66 @@ Guia de execução local do backend (.NET 10) e do frontend (React + Vite), com 
 
 | Camada | Tecnologia | Porta padrão |
 |---|---|---|
-| Backend | .NET 10 / ASP.NET Core / EF Core + Npgsql | `8081` |
+| Backend | .NET 10 / ASP.NET Core / EF Core | `8081` |
 | Frontend | React 19 + Vite + Tailwind | `5174` |
-| Agente | Rust + Axum + rig | `8082` |
-| Banco | PostgreSQL | `5432` |
+| Agente | .NET dentro da API (`POST /api/v1/chat`) | `8081` |
+| Banco (dev) | SQLite (`licitasmart.dev.db`) | — |
+| Banco (prod) | PostgreSQL | `5432` |
 
 ## Pré-requisitos
 
 - .NET SDK 10
 - Node.js 20+ e npm
-- PostgreSQL acessível em `localhost:5432`
-- Docker (opcional, para subir o Postgres)
-- Rust stable + linker C (MinGW-w64 no Windows) para o agente
-- Ollama (opcional; necessário para `LLM_PROVIDER=ollama`) ou chave da OpenAI
+- Ollama (opcional; necessário para `Agent:Provider=ollama`) ou chave da OpenAI
+- PostgreSQL apenas se for testar o provider de produção localmente
 
 ## Banco de dados
 
-O backend usa a connection string `ConnectionStrings:DefaultConnection` de `src/LicitaSmart.Api/appsettings.Development.json`.
+Em desenvolvimento, o backend usa **SQLite automaticamente** (`Database:Provider=Sqlite`). Nenhum serviço de banco precisa estar rodando.
 
-Esse arquivo é **local e ignorado pelo git** (pode conter credenciais). Use o exemplo versionado como base:
+O arquivo fica em `src/LicitaSmart.Api/licitasmart.dev.db` (ou no diretório de onde o `dotnet run` foi executado) e é ignorado pelo git. O schema é criado com `EnsureCreatedAsync()` no startup.
+
+Para começar do zero, pare a API e apague os arquivos:
+
+```powershell
+Remove-Item licitasmart.dev.db, licitasmart.dev.db-shm, licitasmart.dev.db-wal -ErrorAction SilentlyContinue
+```
+
+O `appsettings.Development.json` é local e ignorado pelo git. Use o exemplo versionado como base:
 
 ```bash
 cd backend/licitasmart.Api/src/LicitaSmart.Api
 cp appsettings.Development.example.json appsettings.Development.json
 ```
 
-Depois edite `appsettings.Development.json` com os dados do seu Postgres:
+Configuração padrão de desenvolvimento:
 
-```text
-Host=localhost;Port=5432;Database=licitasmart;Username=lfadmin;Password=SUA_SENHA
+```json
+{
+  "Database": { "Provider": "Sqlite" },
+  "ConnectionStrings": { "Sqlite": "Data Source=licitasmart.dev.db" },
+  "Pncp": {
+    "UF": "SC",
+    "MaxPaginasPorExecucao": 5,
+    "ExecutarAoSIniciar": true
+  }
+}
 ```
 
-Alternativamente, defina por variável de ambiente (sem editar o arquivo):
+O `Pncp:ExecutarAoSIniciar` popula o banco na primeira execução. Sem ele, a sincronização só roda às 20:00.
 
-```bash
-export ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=licitasmart;Username=lfadmin;Password=SUA_SENHA"
+Para testar PostgreSQL localmente, troque o provider e configure a connection string:
+
+```json
+{
+  "Database": { "Provider": "Postgres" },
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=licitasmart;Username=lfadmin;Password=SUA_SENHA"
+  }
+}
 ```
 
-Criar o banco no container local (exemplo):
-
-```bash
-docker exec lf-postgres psql -U lfadmin -d lfcloud -c "CREATE DATABASE licitasmart OWNER lfadmin;"
-```
-
-> Observação: hoje o backend usa `Database.EnsureCreatedAsync()` no startup. A troca por migrations está no checklist de estabilização (veja abaixo).
+Nesse caso, o startup aplica as migrations com `MigrateAsync()`.
 
 ## Backend
 
@@ -110,10 +126,12 @@ Crie `frontend/licita-ti/.env`:
 
 ```env
 VITE_API_URL=http://localhost:8081
-VITE_AGENT_URL=http://localhost:8082
+VITE_AGENT_URL=http://localhost:8081
 ```
 
 > Importante: o Vite lê o `.env` apenas na inicialização. Depois de criar/alterar o arquivo, reinicie o `npm run dev`.
+
+O Vite sobe em `http://localhost:5174` e também responde em `http://127.0.0.1:5174` e pelo IP da máquina (`host: 0.0.0.0`). A porta é fixa (`strictPort`); se outro projeto estiver ocupando a 5174, encerre a outra instância ou rode `npm run dev -- --port 5175`.
 
 ## Troubleshooting: sidebar mostra "API indisponível"
 
@@ -221,33 +239,34 @@ Checklist de estabilização recomendado antes de produção.
 - Frontend reflete online/offline sem F5
 - Nenhuma credencial ou URL fixa no código
 
-## Agente de IA (Rust + rig)
+## Agente de IA (dentro da API .NET)
 
-O agente fica em `agents/licita-smart-agent` e expõe:
+O agente roda dentro da própria API, em `Features/Agent`, sem serviço separado. Ele expõe:
 
 | Método | Rota | Descrição |
 |---|---|---|
-| GET | `/health` | Status, provider e modelo em uso |
+| GET | `/health` | Status da API, provider e modelo do agente em uso |
 | POST | `/api/v1/chat` | `{ "message": "..." }` → `{ "success": true, "agent": "...", "response": "..." }` |
 
 ### Configuração
 
-Copie o exemplo e ajuste se necessário:
+As opções ficam na seção `Agent` do `appsettings.json`:
 
-```bash
-cp agents/licita-smart-agent/.env.example agents/licita-smart-agent/.env
+```json
+{
+  "Agent": {
+    "Provider": "ollama",
+    "Model": "gemma3:4b",
+    "OllamaBaseUrl": "http://localhost:11434",
+    "OpenAiBaseUrl": "https://api.openai.com/v1",
+    "Temperature": 0.2,
+    "MaxTokens": 700,
+    "TimeoutSeconds": 180
+  }
+}
 ```
 
-Variáveis principais:
-
-```env
-LLM_PROVIDER=ollama          # openai | ollama
-LLM_MODEL=gemma3:4b          # openai: gpt-5.5 | ollama: gemma3:4b
-OLLAMA_API_BASE_URL=http://localhost:11434
-# OPENAI_API_KEY=sua_chave_api   # só com LLM_PROVIDER=openai
-```
-
-O agente lê o `.env` do próprio diretório e também o `.env` da raiz.
+Para usar OpenAI, defina `Agent:Provider=openai` e `Agent:OpenAiApiKey` (via `appsettings.Development.json` ou variável de ambiente `Agent__OpenAiApiKey`).
 
 ### Ollama (local e grátis)
 
@@ -257,23 +276,19 @@ ollama pull gemma3:4b
 ollama list
 ```
 
-Alternativas: `llama3.2:3b` (mais rápido) e `qwen3:4b` (mais lento em CPU por usar reasoning). Troque via `LLM_MODEL`.
+Alternativas: `llama3.2:3b` (mais rápido) e `qwen3:4b` (mais lento em CPU por usar reasoning). Troque via `Agent:Model`.
 
 O daemon escuta em `http://localhost:11434`. Se não estiver rodando, execute `ollama serve`.
 
-### Rodar o agente
+### Verificação
+
+Com a API rodando na porta `8081`:
 
 ```bash
-cargo run --manifest-path agents/licita-smart-agent/Cargo.toml
-```
-
-Verificação:
-
-```bash
-curl http://localhost:8082/health
-curl -X POST http://localhost:8082/api/v1/chat \
+curl http://localhost:8081/health
+curl -X POST http://localhost:8081/api/v1/chat \
   -H "Content-Type: application/json" \
   -d '{"message":"O que é uma licitação?"}'
 ```
 
-O chat do frontend (`/agent`) usa `VITE_AGENT_URL` e fala direto com essa porta; o backend .NET não participa dessa chamada.
+O chat do frontend (`/agent`) usa `VITE_AGENT_URL`; se a variável não estiver definida, usa a mesma URL da API (`VITE_API_URL` ou `http://localhost:8081`).

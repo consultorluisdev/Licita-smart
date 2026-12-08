@@ -36,6 +36,28 @@ public sealed class PncpSynchronizer : BackgroundService
       return;
     }
 
+    if (_options.ExecutarAoSIniciar)
+    {
+      try
+      {
+        _logger.LogInformation(
+            "Executando sincronização inicial com o PNCP.");
+
+        await SincronizarAsync(stoppingToken);
+      }
+      catch (OperationCanceledException)
+          when (stoppingToken.IsCancellationRequested)
+      {
+        return;
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError(
+            ex,
+            "Erro na sincronização inicial com o PNCP.");
+      }
+    }
+
     while (!stoppingToken.IsCancellationRequested)
     {
       try

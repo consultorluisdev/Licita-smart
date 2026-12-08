@@ -15,4 +15,6 @@ public sealed class PncpOptions
   public TimeSpan HorarioExecucao { get; set; } = new(20, 0, 0);
 
   public int MaxPaginasPorExecucao { get; set; } = 20;
+
+  public bool ExecutarAoSIniciar { get; set; }
 }

@@ -1,5 +1,7 @@
 # Status do projeto e próximos passos
 
+> ⚠️ **Documento histórico (desatualizado).** A API atual é .NET 10 na porta `8081`, com SQLite em desenvolvimento e PostgreSQL em produção. Consulte `docs/COMO-RODAR.md` e `VISTORIA_SISTEMA.md`.
+
 ## Estado atual
 
 A dashboard do frontend está conectada ao contrato existente da API:

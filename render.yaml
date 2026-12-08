@@ -23,6 +23,8 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      - key: Database__Provider
+        value: Postgres
       - key: ConnectionStrings__DefaultConnection
         fromDatabase:
           name: licita-db
@@ -34,6 +36,8 @@ services:
         value: 'true'
       - key: Pncp__UF
         value: SC
+      - key: Pncp__ExecutarAoSIniciar
+        value: 'true'
       # --- agente ---
       # Ollama não roda no Render (precisa de GPU/RAM local), então em produção
       # use Agent__Provider=openai + chave. Sem isso, /api/v1/chat responde 503.

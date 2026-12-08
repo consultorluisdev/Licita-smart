@@ -12,13 +12,37 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-?? throw new InvalidOperationException(
-    "ConnectionString:DefaultConnection não foi configurada."
-);
+var databaseProvider = builder.Configuration["Database:Provider"];
+
+if (string.IsNullOrWhiteSpace(databaseProvider))
+{
+    databaseProvider = builder.Environment.IsDevelopment()
+        ? "Sqlite"
+        : "Postgres";
+}
+
+var useSqlite = databaseProvider.Equals(
+    "Sqlite",
+    StringComparison.OrdinalIgnoreCase);
+
+var connectionString = useSqlite
+    ? builder.Configuration.GetConnectionString("Sqlite")
+      ?? "Data Source=licitasmart.dev.db"
+    : builder.Configuration.GetConnectionString("DefaultConnection")
+      ?? throw new InvalidOperationException(
+          "ConnectionStrings:DefaultConnection não foi configurada.");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-options.UseNpgsql(connectionString));
+{
+    if (useSqlite)
+    {
+        options.UseSqlite(connectionString);
+    }
+    else
+    {
+        options.UseNpgsql(connectionString);
+    }
+});
 
 builder.Services.AddScoped<LicitacaoService>();
 
@@ -32,14 +56,20 @@ builder.Services.AddHttpClient<IPncpClient, PncpClient>((ServiceProvider, client
     var options = ServiceProvider.GetRequiredService<IOptions<PncpOptions>>().Value;
 
     client.BaseAddress = new Uri(options.BaseUrl);
-    client.Timeout = TimeSpan.FromSeconds(60);
+    client.Timeout = TimeSpan.FromSeconds(90);
 
     client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
 
     client.DefaultRequestHeaders.UserAgent.ParseAdd(
         "LicitaSmart/1.0");
 })
-.AddStandardHedgingHandler();
+.AddStandardResilienceHandler(options =>
+{
+    options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(60);
+    options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(240);
+    options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(150);
+    options.Retry.MaxRetryAttempts = 2;
+});
 
 builder.Services.AddHostedService<PncpSynchronizer>();
 
@@ -67,6 +97,44 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+    if (db.Database.IsSqlite())
+    {
+        await db.Database.EnsureCreatedAsync();
+        await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
+    }
+    else
+    {
+        const int maxTentativas = 5;
+
+        for (var tentativa = 1; ; tentativa++)
+        {
+            try
+            {
+                await db.Database.MigrateAsync();
+                break;
+            }
+            catch (Exception ex) when (tentativa < maxTentativas)
+            {
+                app.Logger.LogWarning(
+                    ex,
+                    "Falha ao aplicar migrations (tentativa {Tentativa}/{Total}). Nova tentativa em 5s.",
+                    tentativa,
+                    maxTentativas);
+
+                await Task.Delay(TimeSpan.FromSeconds(5));
+            }
+        }
+    }
+
+    app.Logger.LogInformation(
+        "Banco de dados configurado com provider {Provider}.",
+        useSqlite ? "SQLite" : "PostgreSQL");
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -91,13 +159,5 @@ app.MapGet("/health", (AgentService agent) => Results.Ok(new
 .Produces(StatusCodes.Status200OK);
 
 app.MapControllers();
-
-// TODO: Remover ou comentar este bloco quando tiver o banco de dados configurado
-// aplica as migrations no startup (necessario em ambientes como Render)
-// using(var scope = app.Services.CreateScope())
-// {
-//     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-//     db.Database.Migrate();
-// }
 
 app.Run();

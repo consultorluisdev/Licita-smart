@@ -1,5 +1,7 @@
 # Auditoria Completa - Licita-smart
 
+> ⚠️ **Documento histórico (desatualizado).** Reflete a antiga API em Rust. A stack atual é .NET 10 + EF Core, SQLite em desenvolvimento e PostgreSQL em produção. Consulte `docs/COMO-RODAR.md` e `VISTORIA_SISTEMA.md`.
+
 ## Visão Geral do Projeto
 
 **Licita-smart** é uma aplicação para monitoramento de licitações públicas do governo brasileiro (PNCP) com foco inicial em TI/SaaS. O projeto é dividido em:

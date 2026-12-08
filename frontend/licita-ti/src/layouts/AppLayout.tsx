@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { healthCheck } from "../api";
+import { authService } from '../services/authService';
 
 import {
     Activity,
@@ -21,7 +22,7 @@ import {
     Zap,
 } from "lucide-react";
 
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 
 const navigation = [
     {
@@ -83,6 +84,13 @@ const navigation = [
 ];
 
 export function AllLayout() {
+    const navigate = useNavigate();
+    const user = authService.getUser();
+
+    const handleLogout = () => {
+        authService.logout();
+        navigate('/login');
+    };
     const [collapsed, setCollapsed] =
         useState(false);
 
@@ -320,9 +328,14 @@ export function AllLayout() {
                             <span className='absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-amber-400' />
                         </button>
 
-                        <div className='flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-slate-300 to-slate-600 text-xs font-bold text-black'>
-                            LL
-                        </div>
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            title={user ? `Sair de ${user.name}` : "Sair"}
+                            className='flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-slate-300 to-slate-600 text-xs font-bold text-black'
+                        >
+                            {user?.avatarInitials || "US"}
+                        </button>
                     </div>
                 </header>
                 {/* content */}

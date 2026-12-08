@@ -6,7 +6,10 @@ export const api = axios.create({
 });
 
 export const agentApi = axios.create({
-  baseURL: import.meta.env.VITE_AGENT_URL || "http://localhost:8082",
+  baseURL:
+    import.meta.env.VITE_AGENT_URL ||
+    import.meta.env.VITE_API_URL ||
+    "http://localhost:8081",
   timeout: 180000,
 });
 
