@@ -18,6 +18,7 @@ public class AppDbContext : DbContext
 
   public DbSet<Favorito> Favoritos => Set<Favorito>();
 
+
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {
     base.OnModelCreating(modelBuilder);
